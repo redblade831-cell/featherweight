@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "featherweight",
+  "version": "${version}",
+  "name": "Featherweight",
+  "description": "Client-side FPS boosts: distant entity culling, particle budget, background FPS limit.",
+  "environment": "client",
+  "license": "MIT",
+  "mixins": ["featherweight.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}"
+  }
+}

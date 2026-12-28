@@ -1,0 +1,42 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' apply false
+}
+
+def mc = project.minecraft_version
+def obfuscated = mc.startsWith('1.')          // 1.21.x is obfuscated, 26.x is not
+def legacyFps = mc in ['1.21', '1.21.1']      // no FramerateLimitTracker before 1.21.2
+def javaVersion = obfuscated ? 21 : 25
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${mod_version}+mc${mc}"
+base { archivesName = 'featherweight' }
+
+sourceSets.main.java.srcDir(legacyFps ? 'src/legacy/java' : 'src/modern/java')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+    }
+}
+
+processResources {
+    def values = [
+        version: project.version,
+        minecraft: mc,
+        java: javaVersion,
+        fps_mixin: legacyFps ? 'MinecraftFpsMixin' : 'FramerateTrackerMixin'
+    ]
+    inputs.properties(values)
+    filesMatching(['fabric.mod.json', 'featherweight.mixins.json']) { expand values }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVersion
+    options.encoding = 'UTF-8'
+}
